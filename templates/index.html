@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard • NodeBlk Off Grid Hub{% endblock %}
+{% block content %}
+<section class="clock-hero">
+  <div class="clock-panel main-clock">
+    <p class="label">World Clock</p>
+    <div class="clock-time" id="localClock">--:--</div>
+    <div class="clock-date" id="localDate">Loading local time</div>
+    <div class="world-grid">
+      <div class="world-row"><span>New York</span><b id="nyClock">--:--</b></div>
+      <div class="world-row"><span>UTC</span><b id="utcClock">--:--</b></div>
+      <div class="world-row"><span>London</span><b id="ldnClock">--:--</b></div>
+      <div class="world-row"><span>Tokyo</span><b id="tokyoClock">--:--</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="hero-card compact-hero">
+  <div>
+    <p class="eyebrow">NodeBlk Off Grid Hub Station</p>
+    <h1>Disaster Recovery Dashboard</h1>
+    <p class="lead">Local-first guides, offline maps, library resources, and emergency connectivity for Raspberry Pi 4B field deployment.</p>
+    <div class="hero-actions">
+      <a class="button" href="#guides">Open Guides</a>
+      <a class="button ghost" href="#connect">How to Connect</a>
+      <a class="button ghost" href="{{ url_for('admin') }}">Admin Console</a>
+    </div>
+  </div>
+  <div class="brand-card">
+    <img src="{{ url_for('static', filename='assets/robotechi-logo.svg') }}" alt="RoboTechi logo">
+    <p>Dream. Build. Create.</p>
+  </div>
+</section>
+
+<section class="status-grid">
+  <article class="status-card"><span>Wi‑Fi / Access Point</span><b>{{ status.wifi }}</b><small>Connect users to the local NodeBlk network</small></article>
+  <article class="status-card protected-ip"><span>Hub IP Address</span><b id="hiddenIp">•••.•••.•••.•••</b><small>Protected. Enter password to reveal.</small><div class="ip-form"><input id="ipPassword" type="password" placeholder="IP password"><button class="mini-button" type="button" id="revealIpBtn">Reveal</button></div><small id="ipMessage"></small></article>
+  <article class="status-card"><span>Bluetooth</span><b>{{ status.bluetooth }}</b><small>Useful for keyboards, audio, or field devices</small></article>
+  <article class="status-card"><span>Storage</span><b>{{ status.disk }}</b><small>Guide, map, PDF, and media capacity</small></article>
+</section>
+
+<section class="info-grid" id="connect">
+  <article class="info-card">
+    <p class="eyebrow">Local Access Point</p>
+    <h2>How Users Connect</h2>
+    <ol>
+      <li>Open Wi‑Fi settings on phone, laptop, or tablet.</li>
+      <li>Join <b>NODEBLK-HUB</b> or your configured Pi hotspot name.</li>
+      <li>Open a browser and visit <b>http://192.168.4.1:5000</b>.</li>
+      <li>Use Guides, Library, Offline Maps, and Entertainment without internet.</li>
+    </ol>
+    <p class="muted">When hotspot mode is enabled, the Pi becomes the local network. Nginx can later route the dashboard to <b>http://nodeblk.local</b>.</p>
+  </article>
+  <article class="info-card">
+    <p class="eyebrow">Offline Services</p>
+    <h2>Hub Modules</h2>
+    <div class="module-list">
+      <span>Guide PDFs</span><span>Offline Maps</span><span>Kodi Media</span><span>Books</span><span>Documentaries</span><span>Emergency Docs</span>
+    </div>
+  </article>
+</section>
+
+<section class="section-head" id="guides">
+  <div><p class="eyebrow">Offline Guide Library</p><h2>Disaster Guides</h2></div>
+  <a class="button ghost" href="{{ url_for('admin_new') }}">+ Add Guide</a>
+</section>
+
+<form class="filter-bar" method="get" action="{{ url_for('index') }}">
+  <input name="q" value="{{ q }}" placeholder="Search guides, summaries, categories...">
+  <select name="category">
+    <option value="">All Categories</option>
+    {% for c in categories %}<option value="{{ c.category }}" {% if selected_category == c.category %}selected{% endif %}>{{ c.category }}</option>{% endfor %}
+  </select>
+  <button class="button" type="submit">Filter</button>
+  {% if q or selected_category %}<a class="button ghost" href="{{ url_for('index') }}#guides">Clear</a>{% endif %}
+</form>
+
+<section class="guide-grid">
+  {% for guide in guides %}
+  <a class="guide-card" href="{{ url_for('guide', slug=guide.slug) }}">
+    <div class="guide-image">
+      {% if guide.image_filename %}<img src="{{ url_for('guide_image', filename=guide.image_filename) }}" alt="{{ guide.title }} image">{% else %}<div class="image-placeholder"><span>{{ guide.category[:2]|upper }}</span><small>Guide Image</small></div>{% endif %}
+    </div>
+    <div class="guide-body">
+      <div class="guide-topline"><div class="priority {{ guide.priority|lower }}">{{ guide.priority }}</div>{% if guide.pdf_filename %}<span class="pdf-pill">PDF</span>{% endif %}</div>
+      <h3>{{ guide.title }}</h3>
+      <p>{{ guide.summary }}</p>
+      <span>{{ guide.category }} →</span>
+    </div>
+  </a>
+  {% else %}
+  <article class="empty-card"><h3>No guides found</h3><p>Try clearing filters or add a new guide from the admin console.</p></article>
+  {% endfor %}
+</section>
+
+<section class="section-head" id="library"><div><p class="eyebrow">Resource Vault</p><h2>Library + Offline Maps</h2></div></section>
+<section class="feature-grid">
+  <article class="feature-card"><h3>Books Library</h3><p>Store survival books, repair references, manuals, and community education PDFs locally.</p><code>/library/books</code></article>
+  <article class="feature-card"><h3>Documentaries</h3><p>Keep emergency training videos, local history, preparedness content, and morale media available offline.</p><code>/library/documentaries</code></article>
+  <article class="feature-card"><h3>Movies / Kodi</h3><p>Connect Kodi to the off-grid media database so approved movies can stream locally from the Pi or attached storage.</p><code>/library/movies</code></article>
+  <article class="feature-card"><h3>Offline Maps</h3><p>Add PDF maps, evacuation routes, shelter locations, and OpenStreetMap exports for no-internet navigation.</p><code>/library/maps</code></article>
+</section>
+{% endblock %}

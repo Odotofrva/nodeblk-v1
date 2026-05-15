@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Admin • NodeBlk{% endblock %}
+{% block content %}
+<section class="section-head"><div><p class="eyebrow">Admin Console</p><h1>Guide Manager</h1></div><a class="button" href="{{ url_for('admin_new') }}">+ New Guide</a></section>
+<section class="admin-list">
+{% for guide in guides %}
+  <article class="admin-row">
+    <div><b>{{ guide.title }}</b><small>{{ guide.category }} • {{ guide.priority }} • {% if guide.pdf_filename %}PDF attached{% else %}No PDF{% endif %} • {% if guide.image_filename %}Image attached{% else %}Placeholder image{% endif %}</small></div>
+    <div class="row-actions"><a class="button ghost" href="{{ url_for('guide', slug=guide.slug) }}">View</a><a class="button ghost" href="{{ url_for('admin_edit', guide_id=guide.id) }}">Edit</a><form method="post" action="{{ url_for('admin_delete', guide_id=guide.id) }}" onsubmit="return confirm('Delete this guide?')"><button class="button danger" type="submit">Delete</button></form></div>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ guide.title }} • NodeBlk{% endblock %}
+{% block content %}
+<section class="reader-head">
+  <a class="back" href="{{ url_for('index') }}#guides">← Dashboard</a>
+  <p class="eyebrow">{{ guide.category }} Guide</p>
+  <h1>{{ guide.title }}</h1>
+  <p>{{ guide.summary }}</p>
+  {% if guide.image_filename %}<img class="reader-image" src="{{ url_for('guide_image', filename=guide.image_filename) }}" alt="{{ guide.title }} image">{% endif %}
+  {% if guide.pdf_filename %}
+  <div class="pdf-actions">
+    <a class="button" href="{{ url_for('guide_pdf', slug=guide.slug) }}" target="_blank">Open PDF</a>
+    <a class="button ghost" href="{{ url_for('guide_pdf_download', slug=guide.slug) }}">Download PDF</a>
+  </div>
+  {% endif %}
+</section>
+{% if guide.pdf_filename %}
+<section class="reader-card pdf-viewer-card">
+  <div class="section-head compact"><div><p class="eyebrow">Attached PDF</p><h2>{{ guide.pdf_original_name or guide.pdf_filename }}</h2></div></div>
+  <iframe class="pdf-frame" src="{{ url_for('guide_pdf', slug=guide.slug) }}"></iframe>
+</section>
+{% endif %}
+<section class="reader-card prose">{{ guide_html|safe }}</section>
+{% endblock %}

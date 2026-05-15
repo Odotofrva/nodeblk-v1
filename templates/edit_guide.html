@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} • NodeBlk{% endblock %}
+{% block content %}
+<section class="reader-head">
+  <a class="back" href="{{ url_for('admin') }}">← Admin</a>
+  <h1>{{ action }}</h1>
+  <p>Add Markdown for fast reading, attach a PDF for printable guides, and add an image for the dashboard card.</p>
+</section>
+<form class="editor" method="post" enctype="multipart/form-data">
+  <div class="two-col">
+    <label>Title<input name="title" required value="{{ guide.title if guide else '' }}"></label>
+    <label>Slug<input name="slug" placeholder="auto-created-from-title" value="{{ guide.slug if guide else '' }}"></label>
+  </div>
+  <div class="two-col">
+    <label>Category<input name="category" required placeholder="Power / Flood / Medical" value="{{ guide.category if guide else '' }}"></label>
+    <label>Priority<select name="priority">{% for p in ['LOW','MEDIUM','HIGH'] %}<option value="{{p}}" {% if guide and guide.priority==p %}selected{% endif %}>{{p}}</option>{% endfor %}</select></label>
+  </div>
+  <label>Summary<textarea name="summary" rows="3">{{ guide.summary if guide else '' }}</textarea></label>
+  <div class="upload-panel">
+    <label>Guide Image Placeholder / Upload<input type="file" name="image_file" accept="image/*,.svg"></label>
+    <p class="helper">Optional. This image appears on the guide card and guide page. If empty, a styled placeholder is shown.</p>
+    {% if guide and guide.image_filename %}<div class="pdf-current"><span>Attached Image: <b>{{ guide.image_original_name or guide.image_filename }}</b></span><img class="thumb" src="{{ url_for('guide_image', filename=guide.image_filename) }}" alt="Guide image"><label class="check"><input type="checkbox" name="remove_image"> Remove current image</label></div>{% endif %}
+  </div>
+  <div class="upload-panel">
+    <label>PDF Guide Upload<input type="file" name="pdf_file" accept="application/pdf,.pdf"></label>
+    <p class="helper">Optional. Upload a .pdf version for printable checklists, maps, official docs, and long guides. Max upload: 75MB.</p>
+    {% if guide and guide.pdf_filename %}<div class="pdf-current"><span>Attached PDF: <b>{{ guide.pdf_original_name or guide.pdf_filename }}</b></span><a class="button ghost" href="{{ url_for('guide_pdf', slug=guide.slug) }}" target="_blank">View PDF</a><label class="check"><input type="checkbox" name="remove_pdf"> Remove current PDF</label></div>{% endif %}
+  </div>
+  <label>Markdown Guide<textarea name="content_md" rows="18" placeholder="# Guide Title&#10;&#10;## First Steps&#10;- Do this first">{{ guide.content_md if guide else '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="is_featured" {% if guide and guide.is_featured %}checked{% endif %}> Featured on dashboard</label>
+  <button class="button" type="submit">Save Guide</button>
+</form>
+{% endblock %}
